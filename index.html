@@ -1,0 +1,2927 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Feuille Étages" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#f1f5f9" />
+  <title>Feuille d'Étage — Hôtel Cloître Saint-Louis (v3 Équipe &amp; Synchro)</title>
+  <link rel="apple-touch-icon" id="appleTouchIcon" href="" />
+  <link rel="icon" type="image/svg+xml" id="faviconSvg" href="" />
+  <link rel="manifest" id="pwaManifest" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-3: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0284c7;
+      --accent-ink: #ffffff;
+
+      --st-none-bg: #ffffff;
+      --st-none-bd: #cbd5e1;
+      --st-none-fg: #0f172a;
+
+      --st-depart-bg: #ffe4e6;
+      --st-depart-bd: #f43f5e;
+      --st-depart-fg: #9f1239;
+
+      --st-libre-bg: #e0f2fe;
+      --st-libre-bd: #0ea5e9;
+      --st-libre-fg: #075985;
+
+      --st-recouche-bg: #d1fae5;
+      --st-recouche-bd: #10b981;
+      --st-recouche-fg: #065f46;
+
+      --st-arrivee-bg: #fef3c7;
+      --st-arrivee-bd: #f59e0b;
+      --st-arrivee-fg: #78350f;
+
+      --st-blocked-bg: #e2e8f0;
+      --st-blocked-bd: #475569;
+      --st-blocked-fg: #1e293b;
+    }
+
+    body.dark-mode {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1a2640;
+      --surface-3: #233252;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.25);
+      --accent: #38bdf8;
+      --accent-ink: #062538;
+
+      --st-none-bg: #1e293b;
+      --st-none-bd: rgba(148, 163, 184, 0.3);
+      --st-none-fg: #f1f5f9;
+
+      --st-depart-bg: rgba(244, 63, 94, 0.24);
+      --st-depart-bd: #fb7185;
+      --st-depart-fg: #ffe4e6;
+
+      --st-libre-bg: rgba(14, 165, 233, 0.24);
+      --st-libre-bd: #38bdf8;
+      --st-libre-fg: #e0f2fe;
+
+      --st-recouche-bg: rgba(16, 185, 129, 0.24);
+      --st-recouche-bd: #34d399;
+      --st-recouche-fg: #d1fae5;
+
+      --st-arrivee-bg: rgba(245, 158, 11, 0.24);
+      --st-arrivee-bd: #fbbf24;
+      --st-arrivee-fg: #fef3c7;
+
+      --st-blocked-bg: rgba(100, 116, 139, 0.32);
+      --st-blocked-bd: #cbd5e1;
+      --st-blocked-fg: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      overflow-x: clip;
+      overflow-y: auto;
+      touch-action: pan-y pinch-zoom;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 56px);
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .card-surface {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .sub-surface {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .btn-ui {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background-color: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      min-height: 40px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+
+    .btn-ui:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ui:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .btn-photo {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      border-color: #0284c7;
+      font-weight: 800;
+    }
+
+    .btn-team {
+      background: linear-gradient(135deg, #059669, #0d9488);
+      color: #ffffff;
+      border-color: #059669;
+      font-weight: 800;
+    }
+
+    .input-ui {
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      min-height: 40px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input-ui:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.18);
+    }
+
+    .floor-plan-nav-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      position: relative;
+    }
+
+    .floor-plan-scroll {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: scroll;
+      overflow-y: hidden;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      touch-action: pan-x;
+      padding: 6px 4px 10px;
+      scrollbar-width: auto;
+    }
+
+    .floor-plan-scroll::-webkit-scrollbar {
+      height: 8px;
+      display: block;
+    }
+
+    .floor-plan-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.55);
+      border-radius: 999px;
+    }
+
+    .floor-nav-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex: 0 0 auto;
+      white-space: nowrap;
+      padding: 7px 12px;
+      min-height: 36px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--surface-2);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+
+    .floor-nav-chip.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .scroll-right-btn {
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background-color: var(--surface-2);
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .scroll-right-btn:active {
+      transform: scale(0.96);
+    }
+
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 540px) {
+      .rooms-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    .room-tile {
+      position: relative;
+      border-radius: 12px;
+      padding: 7px 6px 6px;
+      min-height: 86px;
+      background-color: var(--st-none-bg);
+      border: 2px solid var(--st-none-bd);
+      color: var(--st-none-fg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: pan-y manipulation;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.15s ease;
+    }
+
+    .room-tile:active {
+      transform: scale(0.97);
+    }
+
+    .room-tile.st-depart {
+      background-color: var(--st-depart-bg);
+      border-color: var(--st-depart-bd);
+      color: var(--st-depart-fg);
+    }
+
+    .room-tile.st-libre {
+      background-color: var(--st-libre-bg);
+      border-color: var(--st-libre-bd);
+      color: var(--st-libre-fg);
+    }
+
+    .room-tile.st-recouche {
+      background-color: var(--st-recouche-bg);
+      border-color: var(--st-recouche-bd);
+      color: var(--st-recouche-fg);
+    }
+
+    .room-tile.st-arrivee {
+      background-color: var(--st-arrivee-bg);
+      border-color: var(--st-arrivee-bd);
+      color: var(--st-arrivee-fg);
+    }
+
+    .room-tile.is-blocked {
+      background-color: var(--st-blocked-bg);
+      border-color: var(--st-blocked-bd);
+      color: var(--st-blocked-fg);
+    }
+
+    .room-tile.is-selected {
+      box-shadow: 0 0 0 3px var(--accent);
+    }
+
+    .tile-corner-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      background-color: rgba(255, 255, 255, 0.82);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.18);
+      cursor: pointer;
+    }
+
+    body.dark-mode .tile-corner-btn {
+      background-color: rgba(15, 23, 42, 0.75);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .tile-corner-btn.checked {
+      background-color: #10b981;
+      color: #ffffff;
+      border-color: #059669;
+    }
+
+    .blocked-diagonal {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      pointer-events: none;
+      display: none;
+      overflow: hidden;
+    }
+
+    .room-tile.is-blocked .blocked-diagonal {
+      display: block;
+    }
+
+    .blocked-diagonal::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom right,
+        transparent calc(50% - 2px),
+        rgba(185, 28, 28, 0.72) calc(50% - 2px),
+        rgba(185, 28, 28, 0.72) calc(50% + 2px),
+        transparent calc(50% + 2px)
+      );
+    }
+
+    .blocked-stamp {
+      position: absolute;
+      bottom: 3px;
+      left: 5px;
+      background-color: #dc2626;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 5px;
+      letter-spacing: 0.03em;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .done-diagonal {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      pointer-events: none;
+      display: none;
+      overflow: hidden;
+    }
+
+    .room-tile.is-done .done-diagonal {
+      display: block;
+    }
+
+    .done-diagonal::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top right,
+        transparent calc(50% - 1.5px),
+        rgba(15, 23, 42, 0.35) calc(50% - 1.5px),
+        rgba(15, 23, 42, 0.35) calc(50% + 1.5px),
+        transparent calc(50% + 1.5px)
+      );
+    }
+
+    body.dark-mode .done-diagonal::before {
+      background: linear-gradient(
+        to top right,
+        transparent calc(50% - 1.5px),
+        rgba(248, 250, 252, 0.45) calc(50% - 1.5px),
+        rgba(248, 250, 252, 0.45) calc(50% + 1.5px),
+        transparent calc(50% + 1.5px)
+      );
+    }
+
+    .done-stamp {
+      position: absolute;
+      bottom: 3px;
+      right: 5px;
+      background-color: #10b981;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 5px;
+      letter-spacing: 0.03em;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .chip-task {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background-color: var(--surface-2);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+
+    .chip-task.active {
+      background-color: rgba(2, 132, 199, 0.14);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 12px;
+      overflow: visible;
+    }
+
+    .sheet-pane {
+      width: 100%;
+      min-width: 0;
+    }
+
+    @media (max-width: 1023px) {
+      .sheet-pane {
+        display: none !important;
+      }
+      .sheet-pane.mobile-pane-visible {
+        display: block !important;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .mobile-tabs-bar {
+        display: none !important;
+      }
+      .workspace-grid {
+        grid-template-columns: minmax(480px, 1.05fr) minmax(440px, 0.95fr);
+        align-items: start;
+      }
+      .sheet-pane {
+        display: block !important;
+      }
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 80;
+      background-color: #0f172a;
+      color: #ffffff;
+      border: 1px solid #38bdf8;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header px-3 py-2.5">
+    <div class="max-w-[1480px] mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight m-0">
+            Feuille d'Étage — Cloître Saint-Louis
+          </h1>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300">
+            👥 v3 Équipe &amp; Synchro
+          </span>
+          <span id="syncStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold sub-surface">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400 inline-block"></span>
+            <span id="syncStatusText">Local (non connecté)</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" id="btnOpenTeamModal" class="btn-ui btn-team text-xs">
+            👤 Compte &amp; Équipe
+          </button>
+          <button type="button" id="btnQuickCameraHeader" class="btn-ui btn-photo text-xs">
+            📷 Scanner la feuille papier
+          </button>
+          <button type="button" id="btnToggleTheme" class="btn-ui text-xs px-2.5" title="Basculer thème clair / sombre">
+            🌙 Mode sombre
+          </button>
+          <input type="date" id="datePicker" class="input-ui text-xs font-semibold" aria-label="Date de la feuille" />
+          <button type="button" id="btnNewDay" class="btn-ui btn-primary text-xs">
+            + Nouvelle journée
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-6 gap-1.5 mt-2">
+        <div class="rounded-xl px-1.5 py-1.5 text-center border-2 border-rose-400 bg-rose-50 text-rose-950">
+          <div class="text-base sm:text-lg font-black leading-none" id="kpiDepart">0</div>
+          <div class="text-[10px] font-bold mt-1">Départs</div>
+        </div>
+        <div class="rounded-xl px-1.5 py-1.5 text-center border-2 border-sky-400 bg-sky-50 text-sky-950">
+          <div class="text-base sm:text-lg font-black leading-none" id="kpiLibre">0</div>
+          <div class="text-[10px] font-bold mt-1">Libres</div>
+        </div>
+        <div class="rounded-xl px-1.5 py-1.5 text-center border-2 border-emerald-400 bg-emerald-50 text-emerald-950">
+          <div class="text-base sm:text-lg font-black leading-none" id="kpiRecouche">0</div>
+          <div class="text-[10px] font-bold mt-1">Recouches</div>
+        </div>
+        <div class="rounded-xl px-1.5 py-1.5 text-center border-2 border-amber-400 bg-amber-50 text-amber-950">
+          <div class="text-base sm:text-lg font-black leading-none" id="kpiArrivee">0</div>
+          <div class="text-[10px] font-bold mt-1">Arrivées</div>
+        </div>
+        <div class="rounded-xl px-1.5 py-1.5 text-center border-2 border-red-400 bg-red-50 text-red-950">
+          <div class="text-base sm:text-lg font-black leading-none" id="kpiBlocked">0</div>
+          <div class="text-[10px] font-bold mt-1">Bloquées</div>
+        </div>
+        <div class="rounded-xl px-1.5 py-1.5 text-center border-2 border-slate-300 bg-slate-100 text-slate-900">
+          <div class="text-base sm:text-lg font-black leading-none" id="kpiDone">0 / 91</div>
+          <div class="text-[10px] font-bold mt-1">Faites (✓)</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <select id="statusFilterSelect" class="input-ui text-xs font-semibold" aria-label="Filtrer par statut">
+            <option value="all">Toutes les chambres (91)</option>
+            <option value="depart">Rose — Départs uniquement</option>
+            <option value="libre">Bleu — Libres propres</option>
+            <option value="recouche">Vert — Recouches</option>
+            <option value="arrivee">Arrivées uniquement</option>
+            <option value="blocked">Bloquées uniquement</option>
+            <option value="tasks">Avec tâches / notes</option>
+            <option value="todo">À faire (non faites)</option>
+            <option value="done">Faites (✓)</option>
+          </select>
+          <button type="button" id="btnResetDayBlank" class="btn-ui text-xs text-rose-700 border-rose-300 bg-rose-50/70">
+            🧹 Tout remettre à zéro (journée vierge)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" id="btnExportJson" class="btn-ui text-xs">💾 Export JSON</button>
+          <button type="button" id="btnImportJson" class="btn-ui text-xs">📂 Import / Coller JSON</button>
+          <button type="button" id="btnExportCsv" class="btn-ui text-xs">📊 Export CSV</button>
+          <input type="file" id="importJsonFile" accept=".json,application/json,text/plain" class="hidden" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-[11px]" style="color: var(--muted);">
+        <span class="inline-flex items-center gap-1 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Rose = Départ</span>
+        <span class="inline-flex items-center gap-1 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span> Bleu = Libre propre</span>
+        <span class="inline-flex items-center gap-1 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Vert = Recouche</span>
+        <span class="inline-flex items-center gap-1 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Arrivée</span>
+        <span>• Tap = Couleur • Appui long = Tâches / Bloquer • Bouton ✓ = Fait</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-tabs-bar grid grid-cols-3 gap-1.5 px-3 pt-3 max-w-[1480px] mx-auto">
+    <button type="button" class="btn-ui btn-primary mobile-tab-btn text-xs px-2" data-mobile-tab="tabColors">
+      1. Couleurs
+    </button>
+    <button type="button" class="btn-ui mobile-tab-btn text-xs px-2" data-mobile-tab="tabEntry">
+      2. Saisie &amp; Journal
+    </button>
+    <button type="button" class="btn-ui mobile-tab-btn text-xs px-2" data-mobile-tab="tabScanner">
+      📷 Scan Photo
+    </button>
+  </div>
+
+  <main class="workspace-grid">
+    <section id="paneFeuille1" class="sheet-pane mobile-pane-visible">
+      <div class="card-surface p-2.5 mb-2.5">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <h2 class="text-sm font-extrabold m-0" style="color: var(--accent);">
+            Plan des étages — Défilement horizontal
+          </h2>
+          <span class="text-xs font-semibold" style="color: var(--muted);" id="labelDatePane1"></span>
+        </div>
+
+        <div class="floor-plan-nav-wrapper">
+          <div class="floor-plan-scroll" id="floorPlanScroll" role="navigation" aria-label="Plan des étages défilant"></div>
+          <button type="button" id="btnScrollFloorRight" class="scroll-right-btn" title="Faire défiler le plan des étages vers la droite">
+            Droite →
+          </button>
+        </div>
+      </div>
+
+      <div id="zonesContainer"></div>
+    </section>
+
+    <div id="rightColumnStack" class="flex flex-col gap-3 w-full min-w-0">
+      <section id="paneScanner" class="sheet-pane">
+        <div class="card-surface p-3 border-2 border-sky-400/70">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h2 class="text-sm font-extrabold m-0 flex items-center gap-1.5" style="color: var(--accent);">
+              📷 Scanner la feuille papier (Remplissage auto)
+            </h2>
+            <button type="button" id="btnToggleApiKeyBox" class="btn-ui text-[11px] px-2.5 py-1 min-h-[28px]">
+              🔑 Clé IA
+            </button>
+          </div>
+
+          <div id="geminiApiKeyBox" class="hidden sub-surface p-2.5 mb-2.5">
+            <label class="block text-[11px] font-bold mb-1">Clé API Gemini (stockée uniquement sur cet appareil)</label>
+            <div class="flex gap-1.5">
+              <input type="password" id="geminiApiKeyInput" class="input-ui flex-1 text-xs font-mono" placeholder="AIza..." autocomplete="off" />
+              <button type="button" id="btnSaveGeminiKey" class="btn-ui btn-primary text-xs px-3">OK</button>
+            </div>
+            <div id="geminiKeyStatus" class="text-[11px] mt-1" style="color: var(--muted);"></div>
+          </div>
+
+          <p class="text-xs m-0 mb-2.5" style="color: var(--muted);">
+            Prenez en photo votre feuille d'étage du matin (couleurs rose / bleu / vert, traits d'arrivée, chambres bloquées et notes). Vous pourrez toujours corriger chaque ligne avant d'appliquer.
+          </p>
+
+          <input type="file" id="cameraInputDirect" accept="image/*" capture="environment" class="hidden" />
+          <input type="file" id="galleryInputFile" accept="image/*" class="hidden" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2.5">
+            <button type="button" id="btnTakePhoto" class="btn-ui btn-photo">
+              📸 Prendre en photo la feuille
+            </button>
+            <button type="button" id="btnChooseGallery" class="btn-ui">
+              🖼️ Choisir dans la galerie
+            </button>
+          </div>
+
+          <div id="photoPreviewBlock" class="hidden mb-3">
+            <div class="relative rounded-xl overflow-hidden border" style="border-color: var(--border); background: #0f172a;">
+              <img id="photoPreviewImg" alt="Aperçu de la feuille d'étage photographiée" class="w-full max-h-64 object-contain mx-auto block" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mt-2">
+              <button type="button" id="btnAnalyzePhoto" class="btn-ui btn-primary flex-1">
+                ✨ Analyser la photo et détecter les chambres
+              </button>
+              <button type="button" id="btnClearPhoto" class="btn-ui text-xs">
+                Effacer photo
+              </button>
+            </div>
+          </div>
+
+          <div id="scanLoadingBox" class="hidden sub-surface p-3 mb-2.5 flex items-center gap-2.5">
+            <span class="spinner" style="border-color: rgba(2,132,199,0.25); border-top-color: #0284c7;"></span>
+            <div class="text-xs font-bold">
+              Lecture de la feuille en cours (numéros, couleurs Rose/Bleu/Vert, arrivées, blocages, coches et annotations)...
+            </div>
+          </div>
+
+          <div id="scanErrorBox" class="hidden rounded-xl p-2.5 mb-2.5 text-xs font-semibold bg-rose-50 text-rose-900 border border-rose-300"></div>
+
+          <div id="scanResultsBox" class="hidden sub-surface p-3 mb-2.5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-extrabold text-emerald-700" id="scanDetectedCount">0 chambre détectée</span>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                <input type="checkbox" id="chkResetBeforeApply" checked />
+                Vider la grille avant d'appliquer
+              </label>
+            </div>
+
+            <div id="scanDetectedList" class="max-h-56 overflow-y-auto flex flex-col gap-1.5 mb-2.5 pr-1"></div>
+
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btnApplyScanResults" class="btn-ui btn-primary flex-1">
+                ✅ Appliquer à la feuille du jour
+              </button>
+              <button type="button" id="btnDiscardScanResults" class="btn-ui text-xs">
+                Annuler
+              </button>
+            </div>
+          </div>
+
+          <details class="mt-2">
+            <summary class="text-xs font-bold cursor-pointer select-none" style="color: var(--muted);">
+              ⚡ Mode secours hors-ligne (saisie rapide par texte si pas de réseau)
+            </summary>
+            <div class="mt-2 pt-2 border-t" style="border-color: var(--border);">
+              <p class="text-[11px] m-0 mb-1.5" style="color: var(--muted);">
+                Tapez vos lignes librement (ex. <code>001 libre, 103 arrivee, 111 depart fait, 109 recouche, 205 bloquee</code>) :
+              </p>
+              <textarea id="offlineQuickText" rows="2" class="input-ui w-full text-xs mb-1.5" placeholder="Ex. 001 libre, 103 arrivee, 111 depart, 109 recouche, 205 bloquee..."></textarea>
+              <button type="button" id="btnParseOfflineText" class="btn-ui text-xs w-full">
+                Remplir la feuille depuis ce texte
+              </button>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="paneFeuille2" class="sheet-pane">
+        <div class="card-surface p-2.5 mb-2.5 flex items-center justify-between">
+          <h2 class="text-sm font-extrabold m-0" style="color: var(--accent);">
+            2. Saisie, Tâches &amp; Journal
+          </h2>
+          <span class="text-xs font-semibold" style="color: var(--muted);" id="labelDatePane2"></span>
+        </div>
+
+        <div class="card-surface p-3 mb-3">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="text-sm font-extrabold m-0">Fiche chambre sélectionnée</h3>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-md sub-surface" id="selectedRoomStatusTag">Vierge</span>
+          </div>
+
+          <div class="flex flex-wrap gap-2 mb-2.5">
+            <select id="roomSelect" class="input-ui flex-1 min-w-[180px] font-bold" aria-label="Sélectionner une chambre"></select>
+            <button type="button" id="btnToggleSelectedBlocked" class="btn-ui font-bold text-red-700 border-red-300 bg-red-50/70">
+              🚫 Bloquer
+            </button>
+            <button type="button" id="btnToggleSelectedDone" class="btn-ui font-bold">
+              ✓ Basculer Fait
+            </button>
+          </div>
+
+          <div class="grid grid-cols-5 gap-1 mb-3">
+            <button type="button" class="btn-ui text-xs px-1" data-quick-status="none">Vierge</button>
+            <button type="button" class="btn-ui text-xs px-1 border-rose-400 bg-rose-50 text-rose-900" data-quick-status="depart">Départ</button>
+            <button type="button" class="btn-ui text-xs px-1 border-sky-400 bg-sky-50 text-sky-900" data-quick-status="libre">Libre</button>
+            <button type="button" class="btn-ui text-xs px-1 border-emerald-400 bg-emerald-50 text-emerald-900" data-quick-status="recouche">Rec.</button>
+            <button type="button" class="btn-ui text-xs px-1 border-amber-400 bg-amber-50 text-amber-900" data-quick-status="arrivee">Arrivée</button>
+          </div>
+
+          <div class="text-xs font-bold mb-1.5" style="color: var(--muted);">Tâches &amp; équipements rapides :</div>
+          <div class="flex flex-wrap gap-1.5 mb-3" id="stdTasksChips"></div>
+
+          <div class="flex flex-wrap gap-2">
+            <input type="text" id="roomNoteInput" class="input-ui flex-1 min-w-[180px]" placeholder="Note chambre (ex. Départ 13h, Javel, 2 lits...)" />
+            <button type="button" id="btnSaveNote" class="btn-ui btn-primary">Enregistrer note</button>
+          </div>
+        </div>
+
+        <div class="card-surface p-3 mb-3">
+          <h3 class="text-sm font-extrabold m-0 mb-2">Tâches personnalisées &amp; Assainissement</h3>
+
+          <div class="flex flex-wrap gap-2 mb-2">
+            <input type="text" id="newCustomTaskInput" class="input-ui flex-1 min-w-[170px]" placeholder="Ajouter tâche perso (ex. Tapis, Laver rideaux...)" />
+            <button type="button" id="btnAddCustomTask" class="btn-ui">+ Ajouter</button>
+          </div>
+
+          <div class="text-xs mb-1.5" style="color: var(--muted);">
+            Cliquez pour cocher/décocher sur la chambre sélectionnée :
+          </div>
+          <div class="flex flex-wrap gap-1.5 mb-3" id="customTasksChips"></div>
+
+          <div class="pt-2.5 border-t" style="border-color: var(--border);">
+            <div class="text-xs font-bold mb-1.5" style="color: var(--muted);">
+              Application groupée « 🧼 Assainir » :
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="sanitZoneSelect" class="input-ui flex-1 min-w-[170px]" aria-label="Zone à assainir"></select>
+              <button type="button" id="btnSanitZone" class="btn-ui btn-primary">Assainir la zone</button>
+              <button type="button" id="btnSanitAll" class="btn-ui">Toutes (91 ch.)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-surface p-3">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="text-sm font-extrabold m-0">Journal séquentiel du jour</h3>
+            <span class="text-xs font-semibold" style="color: var(--muted);" id="seqCountLabel">0 entrée</span>
+          </div>
+
+          <div class="flex flex-wrap gap-2 mb-2.5">
+            <input type="text" id="seqEntryInput" class="input-ui flex-1 min-w-[180px]" placeholder="Action réalisée à la suite (ex. 104 vitres + moquette, 205 bloquee...)" />
+            <button type="button" id="btnAddSeqEntry" class="btn-ui btn-primary">Ajouter</button>
+          </div>
+
+          <div class="flex flex-col gap-1.5" id="seqLogContainer"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="pasteJsonModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pasteJsonTitle">
+    <div class="card-surface w-full max-w-lg p-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <h3 id="pasteJsonTitle" class="text-base font-extrabold m-0">📋 Coller un JSON (ou choisir un fichier)</h3>
+        <button type="button" id="btnClosePasteJson" class="btn-ui px-3">Fermer</button>
+      </div>
+      <p class="text-xs m-0 mb-2" style="color: var(--muted);">
+        Collez directement le texte JSON ici puis validez. Si vous préférez sélectionner un fichier depuis l'appareil, cliquez sur « Choisir un fichier ».
+      </p>
+      <textarea id="pasteJsonTextarea" rows="8" class="input-ui w-full text-xs font-mono mb-3" placeholder='{"version":"v3_equipe_firebase","date":"2026-12-05","data":{"rooms":{...}}}'></textarea>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="btnApplyPastedJson" class="btn-ui btn-primary flex-1 text-xs">
+          ✅ Charger le JSON collé
+        </button>
+        <button type="button" id="btnPickJsonFileInstead" class="btn-ui text-xs">
+          📁 Choisir un fichier
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="teamModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="teamModalTitle">
+    <div class="card-surface w-full max-w-lg p-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <h3 id="teamModalTitle" class="text-base font-extrabold m-0">👥 Compte Collègue &amp; Synchro Équipe</h3>
+          <div class="text-xs" style="color: var(--muted);">Chacun a son identifiant et voit les coches en direct</div>
+        </div>
+        <button type="button" id="btnCloseTeamModal" class="btn-ui px-3">Fermer</button>
+      </div>
+
+      <div id="teamSessionBox" class="sub-surface p-3 mb-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <div class="text-xs font-bold" style="color: var(--muted);">Utilisateur actif :</div>
+            <div id="activeUserDisplay" class="text-sm font-extrabold">Mode local (aucun compte connecté)</div>
+            <div id="activeSyncHint" class="text-[11px]" style="color: var(--muted);">Les modifications sont enregistrées sur cet appareil.</div>
+          </div>
+          <button type="button" id="btnSignOutTeam" class="btn-ui text-xs hidden">Se déconnecter</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 mb-3">
+        <button type="button" id="teamSubTabLogin" class="btn-ui btn-primary text-xs">Connexion</button>
+        <button type="button" id="teamSubTabSignup" class="btn-ui text-xs">Créer compte</button>
+        <button type="button" id="teamSubTabConfig" class="btn-ui text-xs">⚙️ Hébergement</button>
+      </div>
+
+      <div id="teamAuthFormPanel" class="sub-surface p-3 mb-3">
+        <div id="signupNameRow" class="hidden mb-2">
+          <label class="block text-xs font-bold mb-1">Prénom ou nom affiché (ex. Léa, Sofia...)</label>
+          <input type="text" id="teamDisplayNameInput" class="input-ui w-full text-xs" placeholder="Ex. Léa — Étage 1" />
+        </div>
+
+        <div class="mb-2">
+          <label class="block text-xs font-bold mb-1">Identifiant / E-mail collègue</label>
+          <input type="email" id="teamEmailInput" class="input-ui w-full text-xs" placeholder="lea.etage@cloitresaintlouis.fr" autocomplete="email" />
+        </div>
+
+        <div class="mb-3">
+          <label class="block text-xs font-bold mb-1">Mot de passe</label>
+          <input type="password" id="teamPasswordInput" class="input-ui w-full text-xs" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+
+        <div id="teamAuthError" class="hidden rounded-lg p-2 mb-2.5 text-xs font-semibold bg-rose-50 text-rose-900 border border-rose-300"></div>
+
+        <button type="button" id="btnSubmitTeamAuth" class="btn-ui btn-primary w-full text-xs">
+          Se connecter à la feuille d'équipe
+        </button>
+      </div>
+
+      <div id="teamConfigPanel" class="hidden sub-surface p-3 mb-3">
+        <div class="text-xs font-extrabold mb-1.5" style="color: var(--accent);">
+          Configuration Firebase (partagée pour l'hôtel)
+        </div>
+        <p class="text-[11px] m-0 mb-2" style="color: var(--muted);">
+          Collez ici l'objet <code>firebaseConfig</code> de votre projet Firebase. Pour éviter qu'il s'ouvre dans Opera, ouvrez le lien <code>https://</code> dans <strong>Safari</strong> (iPhone) puis faites <em>Partager → Sur l'écran d'accueil</em>.
+        </p>
+
+        <textarea id="firebaseConfigJsonInput" rows="6" class="input-ui w-full text-[11px] font-mono mb-2" placeholder='{
+  "apiKey": "...",
+  "authDomain": "votre-projet.firebaseapp.com",
+  "projectId": "votre-projet",
+  "storageBucket": "...",
+  "messagingSenderId": "...",
+  "appId": "..."
+}'></textarea>
+
+        <div class="flex flex-wrap gap-2 mb-3">
+          <button type="button" id="btnSaveFirebaseConfig" class="btn-ui btn-primary text-xs flex-1">
+            Enregistrer &amp; Activer la synchro
+          </button>
+          <button type="button" id="btnClearFirebaseConfig" class="btn-ui text-xs text-rose-700">
+            Réinitialiser
+          </button>
+        </div>
+
+        <div class="pt-2.5 border-t text-[11px] leading-relaxed" style="border-color: var(--border); color: var(--muted);">
+          <div class="font-extrabold mb-1" style="color: var(--text);">Comment déployer &amp; ouvrir hors Opera :</div>
+          <ol class="m-0 pl-4 space-y-1">
+            <li><strong>Héberger :</strong> Déposez ce fichier renommé en <code>index.html</code> sur GitHub Pages / Netlify / Cloudflare Pages (HTTPS).</li>
+            <li><strong>Ouvrir via Safari sur iPhone :</strong> Ne l'ajoutez pas depuis Opera ; ouvrez l'URL dans <strong>Safari</strong> puis <em>Sur l'écran d'accueil</em> pour qu'il s'ouvre en application seule.</li>
+            <li><strong>Comptes &amp; direct :</strong> Chaque collègue se connecte avec son identifiant pour voir les mises à jour en temps réel.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="resetConfirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="card-surface w-full max-w-sm p-4">
+      <h3 id="resetModalTitle" class="text-base font-extrabold m-0 mb-2">Remettre toute la journée à zéro ?</h3>
+      <p class="text-xs m-0 mb-4" style="color: var(--muted);">
+        Toutes les chambres du <strong id="resetDateSpan"></strong> repasseront en case vierge (sans couleur, sans blocage, sans tâche ni note) et le journal du jour sera vidé.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="btnCancelReset" class="btn-ui">Annuler</button>
+        <button type="button" id="btnConfirmReset" class="btn-ui bg-rose-600 text-white border-rose-600">
+          Oui, vider la journée
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="roomModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalRoomTitle">
+    <div class="card-surface w-full max-w-md p-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <h3 id="modalRoomTitle" class="text-base font-extrabold m-0">Chambre</h3>
+          <div id="modalRoomZone" class="text-xs" style="color: var(--muted);"></div>
+        </div>
+        <button type="button" id="btnCloseModal" class="btn-ui px-3">Fermer</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 mb-2.5">
+        <button type="button" class="btn-ui text-xs" data-modal-status="none">Vierge</button>
+        <button type="button" class="btn-ui text-xs border-rose-400 bg-rose-50 text-rose-900" data-modal-status="depart">Rose — Départ</button>
+        <button type="button" class="btn-ui text-xs border-sky-400 bg-sky-50 text-sky-900" data-modal-status="libre">Bleu — Libre propre</button>
+        <button type="button" class="btn-ui text-xs border-emerald-400 bg-emerald-50 text-emerald-900" data-modal-status="recouche">Vert — Recouche</button>
+        <button type="button" class="btn-ui text-xs col-span-2 border-amber-400 bg-amber-50 text-amber-900" data-modal-status="arrivee">Arrivée</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <button type="button" id="btnModalToggleBlocked" class="btn-ui text-xs font-extrabold text-red-700 border-red-300 bg-red-50">
+          🚫 Bloquer chambre
+        </button>
+        <button type="button" id="btnModalToggleDone" class="btn-ui text-xs font-extrabold">
+          ✓ Marquer Fait
+        </button>
+      </div>
+
+      <div class="text-xs font-bold mb-1.5" style="color: var(--muted);">À faire dans cette chambre :</div>
+      <div class="flex flex-wrap gap-1.5 mb-3" id="modalTasksChips"></div>
+
+      <div id="modalUpdatedByLine" class="text-[11px] mb-2 hidden" style="color: var(--muted);"></div>
+
+      <div class="flex flex-wrap gap-2">
+        <input type="text" id="modalNoteInput" class="input-ui flex-1 min-w-[160px]" placeholder="Note chambre (ex. Fuite, bloquée matin...)" />
+        <button type="button" id="btnModalSaveNote" class="btn-ui btn-primary">Valider</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    (function () {
+      "use strict";
+
+      function initPWA() {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <rect width="512" height="512" rx="112" fill="#0f172a"/>
+          <rect x="64" y="84" width="384" height="92" rx="22" fill="#f43f5e"/>
+          <rect x="64" y="210" width="384" height="92" rx="22" fill="#0ea5e9"/>
+          <rect x="64" y="336" width="384" height="92" rx="22" fill="#10b981"/>
+          <text x="256" y="143" font-family="sans-serif" font-weight="900" font-size="36" fill="#ffffff" text-anchor="middle">DÉPART</text>
+          <text x="256" y="269" font-family="sans-serif" font-weight="900" font-size="36" fill="#ffffff" text-anchor="middle">LIBRE</text>
+          <text x="256" y="395" font-family="sans-serif" font-weight="900" font-size="36" fill="#ffffff" text-anchor="middle">RECOUCHE</text>
+        </svg>`;
+        const iconUri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+
+        const appleIcon = document.getElementById("appleTouchIcon");
+        const favIcon = document.getElementById("faviconSvg");
+        const manifestEl = document.getElementById("pwaManifest");
+        if (appleIcon) appleIcon.href = iconUri;
+        if (favIcon) favIcon.href = iconUri;
+
+        const manifestObj = {
+          name: "Feuille d'Étage — Hôtel Cloître Saint-Louis",
+          short_name: "Feuille Étages",
+          id: "./index.html",
+          start_url: "./",
+          scope: "./",
+          display: "standalone",
+          background_color: "#f1f5f9",
+          theme_color: "#f1f5f9",
+          icons: [
+            { src: iconUri, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+            { src: iconUri, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          ]
+        };
+        if (manifestEl) {
+          manifestEl.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
+        }
+      }
+
+      const ZONES = [
+        {
+          id: "rdc",
+          short: "RDC (001–014)",
+          name: "Rez-de-chaussée (001–014)",
+          rooms: ["001", "002", "003", "004", "005", "006", "007", "008", "009", "010", "011", "012", "014"]
+        },
+        {
+          id: "chapelle",
+          short: "Chapelle (109–115)",
+          name: "Chapelle (109–115)",
+          rooms: ["109", "110", "111", "112", "114", "115"]
+        },
+        {
+          id: "e1_mod",
+          short: "1er mod. (101–108)",
+          name: "1er moderne (101–108)",
+          rooms: ["101", "102", "103", "104", "105", "106", "107", "108"]
+        },
+        {
+          id: "e1_anc",
+          short: "1er anc. (116–129)",
+          name: "1er ancien (116–129)",
+          rooms: ["116", "117", "118", "119", "120", "121", "122", "123", "124", "125", "126", "127", "128", "129"]
+        },
+        {
+          id: "e2_mod",
+          short: "2e mod. (201–214)",
+          name: "2e moderne (201–214)",
+          rooms: ["201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "214"]
+        },
+        {
+          id: "e2_anc",
+          short: "2e anc. (216–227)",
+          name: "2e ancien (216–227)",
+          rooms: ["216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227"]
+        },
+        {
+          id: "secteur",
+          short: "Secteur (229–232)",
+          name: "Secteur (229–232)",
+          rooms: ["229", "230", "231", "232"]
+        },
+        {
+          id: "e300",
+          short: "300 (316–318)",
+          name: "300 (316–318)",
+          rooms: ["316", "317", "318"]
+        },
+        {
+          id: "e400",
+          short: "400 (420–427)",
+          name: "400 (420–427)",
+          rooms: ["420", "421", "422", "424", "425", "426", "427"]
+        }
+      ];
+
+      const ALL_ROOMS = ZONES.flatMap(z => z.rooms);
+      const ROOM_ZONE_MAP = {};
+      ZONES.forEach(z => z.rooms.forEach(r => { ROOM_ZONE_MAP[r] = z; }));
+
+      const STATUS_CYCLE = ["none", "depart", "libre", "recouche", "arrivee"];
+      const STATUS_INFO = {
+        none: { label: "Vierge", short: "·", cls: "" },
+        depart: { label: "Départ", short: "Départ", cls: "st-depart" },
+        libre: { label: "Libre propre", short: "Libre", cls: "st-libre" },
+        recouche: { label: "Recouche", short: "Recouche", cls: "st-recouche" },
+        arrivee: { label: "Arrivée", short: "Arrivée", cls: "st-arrivee" }
+      };
+
+      const STD_TASKS = [
+        { key: "vitres", icon: "🪟", label: "Vitres" },
+        { key: "moquettes", icon: "🧹", label: "Moquettes" },
+        { key: "luminaires", icon: "💡", label: "Luminaires" },
+        { key: "assainir", icon: "🧼", label: "Assainir" },
+        { key: "lit_bebe", icon: "🛏️", label: "Lit bébé" },
+        { key: "javel", icon: "🧴", label: "Javel / Détartrage" },
+        { key: "seche_cheveux", icon: "💨", label: "Sèche-cheveux" },
+        { key: "fer", icon: "👔", label: "Fer" }
+      ];
+
+      const STORAGE_PREFIX = "csl_feuille_v3_eq_";
+      const THEME_STORAGE_KEY = "csl_feuille_v3_eq_theme";
+      const FB_CONFIG_KEY = "csl_feuille_v3_eq_fb_cfg";
+      const GEMINI_KEY_STORAGE = "csl_feuille_v3_eq_gemini_key";
+
+      let currentDate = getTodayISO();
+      let selectedRoom = ALL_ROOMS[0];
+      let statusFilter = "all";
+      let activeFloorNav = "all";
+      let activeMobileTab = "tabColors";
+      let modalRoom = null;
+      let teamAuthMode = "login";
+
+      let currentPhotoBase64 = null;
+      let currentPhotoMime = "image/jpeg";
+      let pendingScanDetections = [];
+
+      let fbApp = null;
+      let fbAuth = null;
+      let fbDb = null;
+      let fbUser = null;
+      let unsubscribeDayDoc = null;
+      let suppressRemoteEcho = false;
+
+      function getTodayISO() {
+        const d = new Date();
+        const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+        return local.toISOString().slice(0, 10);
+      }
+
+      function getNextDateISO(dateStr) {
+        const d = new Date(dateStr + "T12:00:00");
+        d.setDate(d.getDate() + 1);
+        return d.toISOString().slice(0, 10);
+      }
+
+      function getCurrentTimeHHMM() {
+        return new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      }
+
+      function getActorLabel() {
+        if (fbUser) {
+          return fbUser.displayName || fbUser.email || "Collègue";
+        }
+        return "Local";
+      }
+
+      function storageKey(dateStr) {
+        return STORAGE_PREFIX + dateStr;
+      }
+
+      function emptyDayState() {
+        return {
+          rooms: {},
+          customTasks: [],
+          seqLog: [],
+          updatedAt: null,
+          updatedBy: null
+        };
+      }
+
+      function normalizeDayState(parsed) {
+        if (!parsed || typeof parsed !== "object") return emptyDayState();
+        return {
+          rooms: parsed.rooms && typeof parsed.rooms === "object" ? parsed.rooms : {},
+          customTasks: Array.isArray(parsed.customTasks) ? parsed.customTasks : [],
+          seqLog: Array.isArray(parsed.seqLog) ? parsed.seqLog : [],
+          updatedAt: parsed.updatedAt || null,
+          updatedBy: parsed.updatedBy || null
+        };
+      }
+
+      function loadDayState(dateStr) {
+        try {
+          const raw = localStorage.getItem(storageKey(dateStr));
+          if (!raw) return emptyDayState();
+          return normalizeDayState(JSON.parse(raw));
+        } catch (e) {
+          console.error("Erreur lecture localStorage:", e);
+          return emptyDayState();
+        }
+      }
+
+      function saveDayStateLocalOnly(state, dateStr) {
+        try {
+          localStorage.setItem(storageKey(dateStr || currentDate), JSON.stringify(state));
+        } catch (e) {
+          console.error("Erreur écriture localStorage:", e);
+          showToast("Stockage local plein");
+        }
+      }
+
+      async function pushDayStateCloud(state, dateStr) {
+        if (!fbDb || !fbUser || suppressRemoteEcho) return;
+        const targetDate = dateStr || currentDate;
+        const payload = {
+          ...normalizeDayState(state),
+          date: targetDate,
+          updatedAt: new Date().toISOString(),
+          updatedBy: getActorLabel(),
+          updatedByUid: fbUser.uid
+        };
+        try {
+          await setDoc(doc(fbDb, "cloitre_saint_louis_feuilles", targetDate), payload, { merge: false });
+        } catch (err) {
+          console.error("Erreur synchro temps réel:", err);
+          showToast("Synchro distante indisponible (sauvé en local)");
+        }
+      }
+
+      function commitDayState(state, dateStr) {
+        const targetDate = dateStr || currentDate;
+        const stamped = {
+          ...normalizeDayState(state),
+          updatedAt: new Date().toISOString(),
+          updatedBy: getActorLabel()
+        };
+        saveDayStateLocalOnly(stamped, targetDate);
+        pushDayStateCloud(stamped, targetDate);
+      }
+
+      function ensureRoom(state, roomNum) {
+        if (!state.rooms[roomNum]) {
+          state.rooms[roomNum] = {
+            status: "none",
+            done: false,
+            blocked: false,
+            tasks: {},
+            custom: {},
+            note: "",
+            updatedBy: ""
+          };
+        }
+        const rec = state.rooms[roomNum];
+        if (!STATUS_INFO[rec.status]) rec.status = "none";
+        if (typeof rec.blocked !== "boolean") rec.blocked = false;
+        if (!rec.tasks || typeof rec.tasks !== "object") rec.tasks = {};
+        if (!rec.custom || typeof rec.custom !== "object") rec.custom = {};
+        if (typeof rec.note !== "string") rec.note = "";
+        if (typeof rec.updatedBy !== "string") rec.updatedBy = "";
+        return rec;
+      }
+
+      function showToast(message) {
+        const el = document.getElementById("toastBanner");
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add("show");
+        clearTimeout(showToast._tid);
+        showToast._tid = setTimeout(() => el.classList.remove("show"), 2300);
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function normalizeRoomNumber(raw) {
+        const digits = String(raw || "").replace(/\D/g, "");
+        if (!digits) return null;
+        const padded = digits.padStart(3, "0");
+        return ALL_ROOMS.includes(padded) ? padded : null;
+      }
+
+      function getSavedGeminiKey() {
+        try {
+          return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function refreshGeminiKeyUI() {
+        const key = getSavedGeminiKey();
+        const input = document.getElementById("geminiApiKeyInput");
+        const status = document.getElementById("geminiKeyStatus");
+        if (input && key && !input.value) input.value = key;
+        if (status) {
+          status.textContent = key
+            ? "Clé enregistrée sur cet appareil."
+            : "Aucune clé enregistrée (nécessaire pour l'analyse photo).";
+        }
+      }
+
+      function loadSavedFirebaseConfig() {
+        try {
+          const raw = localStorage.getItem(FB_CONFIG_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+          return null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function updateSyncBadge() {
+        const dot = document.getElementById("syncDot");
+        const txt = document.getElementById("syncStatusText");
+        const userDisp = document.getElementById("activeUserDisplay");
+        const hintDisp = document.getElementById("activeSyncHint");
+        const signOutBtn = document.getElementById("btnSignOutTeam");
+
+        const cfg = loadSavedFirebaseConfig();
+
+        if (fbUser) {
+          const name = fbUser.displayName || fbUser.email || "Collègue";
+          dot.className = "w-2 h-2 rounded-full bg-emerald-500 inline-block";
+          txt.textContent = `En direct • ${name}`;
+          userDisp.textContent = `${name} (${fbUser.email || ""})`;
+          hintDisp.textContent = "Connecté en temps réel : vos modifications apparaissent chez vos collègues.";
+          signOutBtn.classList.remove("hidden");
+        } else if (cfg) {
+          dot.className = "w-2 h-2 rounded-full bg-amber-500 inline-block";
+          txt.textContent = "Équipe prête (connexion requise)";
+          userDisp.textContent = "Déconnecté — Connectez votre compte collègue";
+          hintDisp.textContent = "Connectez-vous avec votre identifiant pour synchroniser avec l'équipe.";
+          signOutBtn.classList.add("hidden");
+        } else {
+          dot.className = "w-2 h-2 rounded-full bg-slate-400 inline-block";
+          txt.textContent = "Local (config équipe)";
+          userDisp.textContent = "Mode local (aucun serveur d'équipe configuré)";
+          hintDisp.textContent = "Ouvrez « ⚙️ Hébergement » pour coller la config ou voir les étapes d'hébergement.";
+          signOutBtn.classList.add("hidden");
+        }
+      }
+
+      function subscribeCurrentDateCloud() {
+        if (typeof unsubscribeDayDoc === "function") {
+          unsubscribeDayDoc();
+          unsubscribeDayDoc = null;
+        }
+        if (!fbDb || !fbUser) return;
+
+        const docRef = doc(fbDb, "cloitre_saint_louis_feuilles", currentDate);
+        unsubscribeDayDoc = onSnapshot(docRef, (snap) => {
+          if (!snap.exists()) return;
+          const remoteData = normalizeDayState(snap.data());
+          const localRaw = localStorage.getItem(storageKey(currentDate));
+          if (JSON.stringify(remoteData) === localRaw) return;
+
+          suppressRemoteEcho = true;
+          saveDayStateLocalOnly(remoteData, currentDate);
+          renderAll();
+          suppressRemoteEcho = false;
+
+          const who = remoteData.updatedBy || "une collègue";
+          showToast(`🔄 Mis à jour en direct par ${who}`);
+        }, (err) => {
+          console.error("Erreur écoute temps réel:", err);
+        });
+      }
+
+      async function initFirebaseIfConfigured() {
+        const cfg = loadSavedFirebaseConfig();
+        if (!cfg) {
+          updateSyncBadge();
+          return;
+        }
+
+        try {
+          if (getApps().length > 0) {
+            await deleteApp(getApps()[0]);
+          }
+          fbApp = initializeApp(cfg);
+          fbAuth = getAuth(fbApp);
+          fbDb = getFirestore(fbApp);
+
+          onAuthStateChanged(fbAuth, (user) => {
+            fbUser = user || null;
+            updateSyncBadge();
+            if (fbUser) {
+              subscribeCurrentDateCloud();
+              const currentLocal = loadDayState(currentDate);
+              pushDayStateCloud(currentLocal, currentDate);
+            } else if (typeof unsubscribeDayDoc === "function") {
+              unsubscribeDayDoc();
+              unsubscribeDayDoc = null;
+            }
+          });
+        } catch (err) {
+          console.error("Erreur initialisation Firebase:", err);
+          showToast("Vérifiez la configuration d'équipe");
+          updateSyncBadge();
+        }
+      }
+
+      function applyMobileTabVisibility() {
+        document.querySelectorAll(".mobile-tab-btn").forEach(btn => {
+          btn.classList.toggle("btn-primary", btn.dataset.mobileTab === activeMobileTab);
+        });
+
+        const p1 = document.getElementById("paneFeuille1");
+        const p2 = document.getElementById("paneFeuille2");
+        const pScan = document.getElementById("paneScanner");
+
+        if (p1) p1.classList.toggle("mobile-pane-visible", activeMobileTab === "tabColors");
+        if (p2) p2.classList.toggle("mobile-pane-visible", activeMobileTab === "tabEntry");
+        if (pScan) pScan.classList.toggle("mobile-pane-visible", activeMobileTab === "tabScanner");
+      }
+
+      function selectMobileTab(tabName) {
+        activeMobileTab = tabName;
+        applyMobileTabVisibility();
+        const currentState = loadDayState(currentDate);
+        if (tabName === "tabColors") {
+          renderFloorPlanNav();
+          renderFeuille1(currentState);
+        } else if (tabName === "tabEntry") {
+          renderFeuille2(currentState);
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function jumpToZone(zoneId) {
+        activeFloorNav = zoneId;
+        renderFloorPlanNav();
+
+        if (zoneId === "all") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        const cardEl = document.getElementById("zone-card-" + zoneId);
+        if (cardEl) {
+          const headerEl = document.querySelector(".app-header");
+          const headerHeight = headerEl ? headerEl.getBoundingClientRect().height : 120;
+          const topPos = cardEl.getBoundingClientRect().top + window.scrollY - headerHeight - 10;
+          window.scrollTo({ top: Math.max(0, topPos), behavior: "smooth" });
+        }
+      }
+
+      function scrollFloorPlanRight() {
+        const scroller = document.getElementById("floorPlanScroll");
+        if (!scroller) return;
+        const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+        if (scroller.scrollLeft + 240 >= maxScroll - 4) {
+          scroller.scrollTo({ left: 0, behavior: "smooth" });
+        } else {
+          scroller.scrollBy({ left: 240, behavior: "smooth" });
+        }
+      }
+
+      function renderFloorPlanNav() {
+        const navScroll = document.getElementById("floorPlanScroll");
+        if (!navScroll) return;
+        navScroll.innerHTML = "";
+
+        const allChip = document.createElement("button");
+        allChip.type = "button";
+        allChip.className = `floor-nav-chip ${activeFloorNav === "all" ? "active" : ""}`;
+        allChip.textContent = `Tout le plan (${ALL_ROOMS.length})`;
+        allChip.onclick = () => jumpToZone("all");
+        navScroll.appendChild(allChip);
+
+        ZONES.forEach(z => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = `floor-nav-chip ${activeFloorNav === z.id ? "active" : ""}`;
+          chip.textContent = z.short;
+          chip.onclick = () => {
+            jumpToZone(z.id);
+            chip.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+          };
+          navScroll.appendChild(chip);
+        });
+      }
+
+      function cycleRoomStatus(roomNum) {
+        const state = loadDayState(currentDate);
+        const rec = ensureRoom(state, roomNum);
+        const nextIdx = (STATUS_CYCLE.indexOf(rec.status) + 1) % STATUS_CYCLE.length;
+        rec.status = STATUS_CYCLE[nextIdx];
+        rec.updatedBy = getActorLabel();
+        commitDayState(state, currentDate);
+        renderAll();
+        showToast(`Ch. ${roomNum} → ${STATUS_INFO[rec.status].label}`);
+      }
+
+      function setRoomStatus(roomNum, status) {
+        if (!STATUS_INFO[status]) return;
+        const state = loadDayState(currentDate);
+        const rec = ensureRoom(state, roomNum);
+        rec.status = status;
+        rec.updatedBy = getActorLabel();
+        commitDayState(state, currentDate);
+        renderAll();
+        showToast(`Ch. ${roomNum} → ${STATUS_INFO[status].label}`);
+      }
+
+      function toggleRoomBlocked(roomNum) {
+        const state = loadDayState(currentDate);
+        const rec = ensureRoom(state, roomNum);
+        rec.blocked = !rec.blocked;
+        rec.updatedBy = getActorLabel();
+        commitDayState(state, currentDate);
+        renderAll();
+        showToast(rec.blocked ? `Ch. ${roomNum} BLOQUÉE` : `Ch. ${roomNum} débloquée`);
+      }
+
+      function toggleRoomDone(roomNum) {
+        const state = loadDayState(currentDate);
+        const rec = ensureRoom(state, roomNum);
+        rec.done = !rec.done;
+        rec.updatedBy = getActorLabel();
+        commitDayState(state, currentDate);
+        renderAll();
+        showToast(rec.done ? `Ch. ${roomNum} marquée Fait (✓)` : `Ch. ${roomNum} remise à faire`);
+      }
+
+      function toggleStdTask(roomNum, taskKey) {
+        const state = loadDayState(currentDate);
+        const rec = ensureRoom(state, roomNum);
+        rec.tasks[taskKey] = !rec.tasks[taskKey];
+        rec.updatedBy = getActorLabel();
+        commitDayState(state, currentDate);
+        renderAll();
+      }
+
+      function toggleCustomTask(roomNum, taskName) {
+        const state = loadDayState(currentDate);
+        const rec = ensureRoom(state, roomNum);
+        rec.custom[taskName] = !rec.custom[taskName];
+        rec.updatedBy = getActorLabel();
+        commitDayState(state, currentDate);
+        renderAll();
+      }
+
+      function saveNoteForRoom(roomNum, noteStr) {
+        const state = loadDayState(currentDate);
+        const rec = ensureRoom(state, roomNum);
+        rec.note = noteStr.trim();
+        rec.updatedBy = getActorLabel();
+        commitDayState(state, currentDate);
+        renderAll();
+        showToast(`Note enregistrée pour ch. ${roomNum}`);
+      }
+
+      function applyBulkSanitize(zoneIdOrAll) {
+        const state = loadDayState(currentDate);
+        let label = "";
+        let count = 0;
+        const actor = getActorLabel();
+
+        if (zoneIdOrAll === "ALL") {
+          ALL_ROOMS.forEach(num => {
+            const rec = ensureRoom(state, num);
+            rec.tasks.assainir = true;
+            rec.updatedBy = actor;
+            count++;
+          });
+          label = `🧼 Assainissement appliqué à toutes les chambres (${count})`;
+        } else {
+          const z = ZONES.find(item => item.id === zoneIdOrAll);
+          if (!z) return;
+          z.rooms.forEach(num => {
+            const rec = ensureRoom(state, num);
+            rec.tasks.assainir = true;
+            rec.updatedBy = actor;
+            count++;
+          });
+          label = `🧼 Assainissement appliqué à ${z.name} (${count} ch.)`;
+        }
+
+        state.seqLog.push({
+          id: "seq_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          time: getCurrentTimeHHMM(),
+          text: `${label} (${actor})`,
+          done: false
+        });
+
+        commitDayState(state, currentDate);
+        renderAll();
+        showToast(label);
+      }
+
+      function addSequentialLog(text) {
+        const clean = text.trim();
+        if (!clean) return;
+        const state = loadDayState(currentDate);
+        const actor = getActorLabel();
+        state.seqLog.push({
+          id: "seq_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          time: getCurrentTimeHHMM(),
+          text: fbUser ? `${clean} — ${actor}` : clean,
+          done: false
+        });
+        commitDayState(state, currentDate);
+        renderSeqLog(state);
+        showToast("Ajouté au journal séquentiel");
+      }
+
+      function moveSequentialLog(index, delta) {
+        const state = loadDayState(currentDate);
+        const target = index + delta;
+        if (target < 0 || target >= state.seqLog.length) return;
+        const [item] = state.seqLog.splice(index, 1);
+        state.seqLog.splice(target, 0, item);
+        commitDayState(state, currentDate);
+        renderSeqLog(state);
+      }
+
+      function toggleSequentialLogDone(index) {
+        const state = loadDayState(currentDate);
+        if (!state.seqLog[index]) return;
+        state.seqLog[index].done = !state.seqLog[index].done;
+        commitDayState(state, currentDate);
+        renderSeqLog(state);
+      }
+
+      function deleteSequentialLog(index) {
+        const state = loadDayState(currentDate);
+        if (!state.seqLog[index]) return;
+        state.seqLog.splice(index, 1);
+        commitDayState(state, currentDate);
+        renderSeqLog(state);
+      }
+
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("Impossible de lire le fichier image."));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("Format d'image non reconnu."));
+            img.onload = () => {
+              const maxDim = 2048;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w > h) {
+                  h = Math.round((h * maxDim) / w);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w * maxDim) / h);
+                  h = maxDim;
+                }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+              const base64 = dataUrl.split(",")[1];
+              resolve({ dataUrl, base64, mimeType: "image/jpeg" });
+            };
+            img.src = String(reader.result);
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handlePhotoSelected(file) {
+        if (!file) return;
+        const errBox = document.getElementById("scanErrorBox");
+        errBox.classList.add("hidden");
+        document.getElementById("scanResultsBox").classList.add("hidden");
+        pendingScanDetections = [];
+
+        try {
+          const compressed = await compressImageFile(file);
+          currentPhotoBase64 = compressed.base64;
+          currentPhotoMime = compressed.mimeType;
+
+          document.getElementById("photoPreviewImg").src = compressed.dataUrl;
+          document.getElementById("photoPreviewBlock").classList.remove("hidden");
+          showToast("Photo chargée — Cliquez sur Analyser");
+        } catch (err) {
+          errBox.textContent = err.message || "Erreur lors du chargement de la photo.";
+          errBox.classList.remove("hidden");
+        }
+      }
+
+      async function fetchWithRetry(url, options, maxRetries = 4) {
+        let delay = 1000;
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          const response = await fetch(url, options);
+          if (response.ok) return response;
+          if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+            await new Promise(r => setTimeout(r, delay));
+            delay *= 2;
+            continue;
+          }
+          const errText = await response.text().catch(() => "");
+          throw new Error(`Erreur API (${response.status}) ${errText.slice(0, 120)}`);
+        }
+      }
+
+      async function analyzeSheetPhotoWithGemini() {
+        if (!currentPhotoBase64) return;
+
+        const apiKey = getSavedGeminiKey();
+        const errBox = document.getElementById("scanErrorBox");
+        if (!apiKey) {
+          errBox.textContent = "Ajoutez d'abord votre clé API Gemini via le bouton « 🔑 Clé IA » en haut à droite du scanner.";
+          errBox.classList.remove("hidden");
+          document.getElementById("geminiApiKeyBox").classList.remove("hidden");
+          return;
+        }
+
+        const loadingBox = document.getElementById("scanLoadingBox");
+        const resultsBox = document.getElementById("scanResultsBox");
+        const analyzeBtn = document.getElementById("btnAnalyzePhoto");
+
+        errBox.classList.add("hidden");
+        resultsBox.classList.add("hidden");
+        loadingBox.classList.remove("hidden");
+        analyzeBtn.disabled = true;
+
+        const promptText = `Tu es l'assistant d'une gouvernante de l'Hôtel Cloître Saint-Louis.
+Analyse cette photo d'une feuille d'étage papier.
+Liste les numéros de chambres valides de l'hôtel (${ALL_ROOMS.join(", ")}) avec une information visible :
+- Statut :
+  * Surlignage rose / rouge / "D" / "Départ" -> status: "depart"
+  * Surlignage bleu / "LP" / "Libre" -> status: "libre"
+  * Surlignage vert / "R" / "Recouche" -> status: "recouche"
+  * Petit trait d'arrivée avant la case ou mention "Arrivée" -> status: "arrivee" (ne pas confondre avec "depart")
+  * Si aucun statut précis -> status: "none"
+- Chambre marquée "bloquée" / "HS" / barrée -> blocked: true (sinon false)
+- Case marquée "fait" / coche "✓" / "OK" -> done: true (sinon false)
+- Tâches détectées (clés possibles : "vitres", "moquettes", "luminaires", "assainir", "lit_bebe", "javel", "seche_cheveux", "fer")
+- Note manuscrite ou horaire éventuel dans "note".
+En cas de doute sur une couleur à cause d'un reflet, mets le statut le plus probable et garde la note lisible pour vérification humaine.`;
+
+        const payload = {
+          contents: [
+            {
+              role: "user",
+              parts: [
+                { text: promptText },
+                {
+                  inlineData: {
+                    mimeType: currentPhotoMime,
+                    data: currentPhotoBase64
+                  }
+                }
+              ]
+            }
+          ],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                rooms: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      room: { type: "STRING" },
+                      status: { type: "STRING", enum: ["none", "depart", "libre", "recouche", "arrivee"] },
+                      blocked: { type: "BOOLEAN" },
+                      done: { type: "BOOLEAN" },
+                      tasks: {
+                        type: "ARRAY",
+                        items: { type: "STRING" }
+                      },
+                      note: { type: "STRING" }
+                    },
+                    required: ["room", "status", "blocked", "done", "tasks", "note"]
+                  }
+                }
+              },
+              required: ["rooms"]
+            }
+          }
+        };
+
+        try {
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetchWithRetry(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          const rawJsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawJsonText) {
+            throw new Error("Réponse vide du service d'analyse photo.");
+          }
+
+          const parsed = JSON.parse(rawJsonText);
+          const rawRooms = Array.isArray(parsed.rooms) ? parsed.rooms : [];
+
+          const cleaned = [];
+          const seen = new Set();
+          rawRooms.forEach(item => {
+            const norm = normalizeRoomNumber(item.room);
+            if (!norm || seen.has(norm)) return;
+            seen.add(norm);
+            const validStatus = STATUS_INFO[item.status] ? item.status : "none";
+            const validTasks = Array.isArray(item.tasks)
+              ? item.tasks.filter(t => STD_TASKS.some(st => st.key === t))
+              : [];
+            cleaned.push({
+              room: norm,
+              status: validStatus,
+              blocked: Boolean(item.blocked),
+              done: Boolean(item.done),
+              tasks: validTasks,
+              note: typeof item.note === "string" ? item.note.trim() : ""
+            });
+          });
+
+          cleaned.sort((a, b) => a.room.localeCompare(b.room));
+          pendingScanDetections = cleaned;
+          renderScanResultsPreview();
+        } catch (err) {
+          console.error("Erreur analyse photo:", err);
+          let detail = err.message || "Erreur inconnue";
+          const jsonMatch = detail.match(/\{[\s\S]*\}$/);
+          if (jsonMatch) {
+            try {
+              const apiErr = JSON.parse(jsonMatch[0]);
+              if (apiErr?.error?.message) {
+                detail = `${apiErr.error.code || ""} ${apiErr.error.status || ""} : ${apiErr.error.message}`.trim();
+              }
+            } catch (_) {}
+          }
+          errBox.textContent = "Analyse impossible : " + detail;
+          errBox.classList.remove("hidden");
+        } finally {
+          loadingBox.classList.add("hidden");
+          analyzeBtn.disabled = false;
+        }
+      }
+
+      function renderScanResultsPreview() {
+        const resultsBox = document.getElementById("scanResultsBox");
+        const countEl = document.getElementById("scanDetectedCount");
+        const listEl = document.getElementById("scanDetectedList");
+
+        resultsBox.classList.remove("hidden");
+        countEl.textContent = `${pendingScanDetections.length} chambre${pendingScanDetections.length > 1 ? "s" : ""} détectée${pendingScanDetections.length > 1 ? "s" : ""}`;
+        listEl.innerHTML = "";
+
+        if (pendingScanDetections.length === 0) {
+          listEl.innerHTML = `<div class="text-xs" style="color: var(--muted);">Aucune chambre colorée ou annotée n'a été détectée sur cette photo.</div>`;
+          return;
+        }
+
+        pendingScanDetections.forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "card-surface px-2.5 py-2 flex items-center justify-between gap-2 text-xs";
+
+          const badgeColors = {
+            none: "bg-slate-100 text-slate-800 border-slate-300",
+            depart: "bg-rose-100 text-rose-900 border-rose-400",
+            libre: "bg-sky-100 text-sky-900 border-sky-400",
+            recouche: "bg-emerald-100 text-emerald-900 border-emerald-400",
+            arrivee: "bg-amber-100 text-amber-900 border-amber-400"
+          };
+
+          const taskIcons = item.tasks
+            .map(k => STD_TASKS.find(t => t.key === k)?.icon || "")
+            .join(" ");
+
+          row.innerHTML = `
+            <div class="flex items-center gap-1.5 flex-wrap flex-1 min-w-0">
+              <span class="font-black text-sm">${item.room}</span>
+              <select class="input-ui text-[11px] font-bold py-1 px-2 min-h-[30px] ${badgeColors[item.status] || ""}" aria-label="Statut chambre ${item.room}">
+                <option value="none" ${item.status === "none" ? "selected" : ""}>Vierge</option>
+                <option value="depart" ${item.status === "depart" ? "selected" : ""}>Départ (Rose)</option>
+                <option value="libre" ${item.status === "libre" ? "selected" : ""}>Libre (Bleu)</option>
+                <option value="recouche" ${item.status === "recouche" ? "selected" : ""}>Recouche (Vert)</option>
+                <option value="arrivee" ${item.status === "arrivee" ? "selected" : ""}>Arrivée</option>
+              </select>
+              ${item.blocked ? '<span class="px-1.5 py-0.5 rounded bg-red-600 text-white font-bold">BLOQUÉE</span>' : ""}
+              ${item.done ? '<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold">Fait ✓</span>' : ""}
+              ${taskIcons ? `<span>${taskIcons}</span>` : ""}
+              ${item.note ? `<span class="italic truncate" style="color: var(--muted);">« ${escapeHtml(item.note)} »</span>` : ""}
+            </div>
+            <button type="button" class="btn-ui px-2 py-1 min-h-[30px] text-xs text-rose-600" title="Retirer de l'import">✕</button>
+          `;
+
+          row.querySelector("select").addEventListener("change", e => {
+            pendingScanDetections[idx].status = e.target.value;
+            renderScanResultsPreview();
+          });
+
+          row.querySelector("button").onclick = () => {
+            pendingScanDetections.splice(idx, 1);
+            renderScanResultsPreview();
+          };
+          listEl.appendChild(row);
+        });
+      }
+
+      function applyScanDetectionsToSheet() {
+        if (!pendingScanDetections.length) return;
+        const resetFirst = document.getElementById("chkResetBeforeApply").checked;
+        const current = loadDayState(currentDate);
+        const state = resetFirst
+          ? { rooms: {}, customTasks: [...current.customTasks], seqLog: [] }
+          : current;
+
+        const actor = getActorLabel();
+        pendingScanDetections.forEach(item => {
+          const rec = ensureRoom(state, item.room);
+          if (item.status && item.status !== "none") {
+            rec.status = item.status;
+          }
+          if (item.blocked) {
+            rec.blocked = true;
+          }
+          if (item.done) {
+            rec.done = true;
+          }
+          item.tasks.forEach(tKey => {
+            rec.tasks[tKey] = true;
+          });
+          if (item.note) {
+            rec.note = rec.note ? `${rec.note} | ${item.note}` : item.note;
+          }
+          rec.updatedBy = actor;
+        });
+
+        state.seqLog.push({
+          id: "seq_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          time: getCurrentTimeHHMM(),
+          text: `📷 Scan photo appliqué (${pendingScanDetections.length} ch.) — ${actor}`,
+          done: false
+        });
+
+        commitDayState(state, currentDate);
+        const appliedCount = pendingScanDetections.length;
+        pendingScanDetections = [];
+        document.getElementById("scanResultsBox").classList.add("hidden");
+        renderAll();
+        showToast(`✅ ${appliedCount} chambre(s) remplie(s) depuis la photo`);
+      }
+
+      function parseOfflineQuickText() {
+        const raw = document.getElementById("offlineQuickText").value.trim();
+        if (!raw) return;
+
+        const segments = raw.split(/[\n,;]+/);
+        const detections = [];
+
+        segments.forEach(seg => {
+          const match = seg.match(/\b(\d{1,3})\b/);
+          if (!match) return;
+          const room = normalizeRoomNumber(match[1]);
+          if (!room) return;
+
+          const low = seg.toLowerCase();
+          let status = "none";
+          if (/arriv|arr\b/.test(low)) status = "arrivee";
+          else if (/dep|rose/.test(low)) status = "depart";
+          else if (/lib|bleu|lp/.test(low)) status = "libre";
+          else if (/rec|vert/.test(low)) status = "recouche";
+
+          const blocked = /bloqu|bloqué|bloquée|\bhs\b/.test(low);
+          const done = /\bfait\b|\bok\b|✓|✔/.test(low);
+          const tasks = [];
+          if (/vitre/.test(low)) tasks.push("vitres");
+          if (/moquet|tapis/.test(low)) tasks.push("moquettes");
+          if (/lumin/.test(low)) tasks.push("luminaires");
+          if (/assain/.test(low)) tasks.push("assainir");
+          if (/bebe|bébé/.test(low)) tasks.push("lit_bebe");
+          if (/javel/.test(low)) tasks.push("javel");
+
+          detections.push({ room, status, blocked, done, tasks, note: "" });
+        });
+
+        if (!detections.length) {
+          showToast("Aucun numéro de chambre reconnu dans le texte");
+          return;
+        }
+
+        pendingScanDetections = detections;
+        renderScanResultsPreview();
+        showToast(`${detections.length} ligne(s) prête(s) à appliquer`);
+      }
+
+      function roomHasAnyTaskOrNote(rec) {
+        const stdActive = Object.values(rec.tasks).some(Boolean);
+        const customActive = Object.values(rec.custom).some(Boolean);
+        return stdActive || customActive || Boolean(rec.note && rec.note.trim());
+      }
+
+      function matchesStatusFilter(rec) {
+        switch (statusFilter) {
+          case "depart": return rec.status === "depart";
+          case "libre": return rec.status === "libre";
+          case "recouche": return rec.status === "recouche";
+          case "arrivee": return rec.status === "arrivee";
+          case "blocked": return Boolean(rec.blocked);
+          case "tasks": return roomHasAnyTaskOrNote(rec);
+          case "todo": return !rec.done;
+          case "done": return Boolean(rec.done);
+          default: return true;
+        }
+      }
+
+      function updateCounters(state) {
+        let depart = 0, libre = 0, recouche = 0, arrivee = 0, blocked = 0, done = 0;
+        ALL_ROOMS.forEach(num => {
+          const rec = ensureRoom(state, num);
+          if (rec.status === "depart") depart++;
+          else if (rec.status === "libre") libre++;
+          else if (rec.status === "recouche") recouche++;
+          else if (rec.status === "arrivee") arrivee++;
+          if (rec.blocked) blocked++;
+          if (rec.done) done++;
+        });
+
+        document.getElementById("kpiDepart").textContent = depart;
+        document.getElementById("kpiLibre").textContent = libre;
+        document.getElementById("kpiRecouche").textContent = recouche;
+        document.getElementById("kpiArrivee").textContent = arrivee;
+        document.getElementById("kpiBlocked").textContent = blocked;
+        document.getElementById("kpiDone").textContent = `${done} / ${ALL_ROOMS.length}`;
+
+        document.getElementById("labelDatePane1").textContent = currentDate;
+        document.getElementById("labelDatePane2").textContent = currentDate;
+      }
+
+      function renderFeuille1(state) {
+        const container = document.getElementById("zonesContainer");
+        container.innerHTML = "";
+
+        ZONES.forEach(zone => {
+          const visibleRooms = zone.rooms.filter(num => matchesStatusFilter(ensureRoom(state, num)));
+          if (statusFilter !== "all" && visibleRooms.length === 0) return;
+
+          const zoneDoneCount = zone.rooms.filter(num => ensureRoom(state, num).done).length;
+
+          const card = document.createElement("div");
+          card.id = "zone-card-" + zone.id;
+          card.className = "card-surface p-2.5 mb-2.5";
+
+          const header = document.createElement("div");
+          header.className = "flex items-center justify-between gap-2 mb-2";
+          header.innerHTML = `
+            <span class="text-xs sm:text-sm font-extrabold">${escapeHtml(zone.name)}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full sub-surface" style="color: var(--muted);">
+              ${zoneDoneCount}/${zone.rooms.length} faites
+            </span>
+          `;
+          card.appendChild(header);
+
+          const grid = document.createElement("div");
+          grid.className = "rooms-grid";
+
+          visibleRooms.forEach(num => {
+            const rec = ensureRoom(state, num);
+            const info = STATUS_INFO[rec.status] || STATUS_INFO.none;
+
+            const tile = document.createElement("div");
+            tile.className = `room-tile ${info.cls} ${rec.blocked ? "is-blocked" : ""} ${rec.done ? "is-done" : ""} ${selectedRoom === num ? "is-selected" : ""}`;
+            tile.setAttribute("role", "button");
+            tile.setAttribute("tabindex", "0");
+            tile.setAttribute("aria-label", `Chambre ${num}, ${info.label}${rec.blocked ? ", bloquée" : ""}${rec.done ? ", faite" : ""}`);
+
+            const badges = [];
+            STD_TASKS.forEach(t => {
+              if (rec.tasks[t.key]) badges.push(t.icon);
+            });
+            Object.entries(rec.custom).forEach(([k, v]) => {
+              if (v && !(k === "Assainir chambre" && rec.tasks.assainir)) badges.push("✦");
+            });
+            if (rec.note && rec.note.trim()) badges.push("📝");
+
+            const actorTag = rec.updatedBy && rec.updatedBy !== "Local"
+              ? `<div class="text-[9px] font-bold opacity-75 truncate max-w-full">${escapeHtml(rec.updatedBy)}</div>`
+              : "";
+
+            tile.innerHTML = `
+              <div class="w-full flex items-center justify-between gap-1">
+                <button type="button" class="tile-corner-btn ${rec.done ? "checked" : ""}" data-act="done" title="Marquer Fait">✓</button>
+                <span class="text-[15px] font-black leading-none">${num}</span>
+                <button type="button" class="tile-corner-btn" data-act="edit" title="Tâches, Bloquer et note">✎</button>
+              </div>
+              <div class="text-[11px] font-bold leading-tight mt-0.5">${info.short}</div>
+              <div class="text-[11px] leading-tight min-h-[14px] text-center truncate w-full">${badges.join("")}</div>
+              ${actorTag}
+              <div class="blocked-diagonal">
+                <span class="blocked-stamp">BLOQUÉE</span>
+              </div>
+              <div class="done-diagonal">
+                <span class="done-stamp">FAIT ✓</span>
+              </div>
+            `;
+
+            const btnDone = tile.querySelector('[data-act="done"]');
+            const btnEdit = tile.querySelector('[data-act="edit"]');
+
+            btnDone.addEventListener("pointerdown", e => e.stopPropagation());
+            btnDone.addEventListener("click", e => {
+              e.stopPropagation();
+              selectedRoom = num;
+              toggleRoomDone(num);
+            });
+
+            btnEdit.addEventListener("pointerdown", e => e.stopPropagation());
+            btnEdit.addEventListener("click", e => {
+              e.stopPropagation();
+              selectedRoom = num;
+              openRoomModal(num);
+            });
+
+            let holdTimer = null;
+            let wasLongPress = false;
+
+            tile.addEventListener("pointerdown", () => {
+              wasLongPress = false;
+              clearTimeout(holdTimer);
+              holdTimer = setTimeout(() => {
+                wasLongPress = true;
+                selectedRoom = num;
+                openRoomModal(num);
+              }, 420);
+            });
+
+            tile.addEventListener("pointerup", () => {
+              clearTimeout(holdTimer);
+              if (!wasLongPress) {
+                selectedRoom = num;
+                cycleRoomStatus(num);
+              }
+            });
+
+            tile.addEventListener("pointercancel", () => clearTimeout(holdTimer));
+            tile.addEventListener("pointerleave", () => clearTimeout(holdTimer));
+            tile.addEventListener("contextmenu", e => {
+              e.preventDefault();
+              selectedRoom = num;
+              openRoomModal(num);
+            });
+
+            grid.appendChild(tile);
+          });
+
+          card.appendChild(grid);
+          container.appendChild(card);
+        });
+      }
+
+      function renderFeuille2(state) {
+        const roomSelect = document.getElementById("roomSelect");
+        roomSelect.innerHTML = "";
+        ZONES.forEach(z => {
+          const optGroup = document.createElement("optgroup");
+          optGroup.label = z.name;
+          z.rooms.forEach(num => {
+            const rec = ensureRoom(state, num);
+            const opt = document.createElement("option");
+            opt.value = num;
+            const stTxt = rec.status !== "none" ? ` — ${STATUS_INFO[rec.status].label}` : "";
+            const blTxt = rec.blocked ? " [BLOQUÉE]" : "";
+            const dnTxt = rec.done ? " [✓]" : "";
+            opt.textContent = `Ch. ${num}${stTxt}${blTxt}${dnTxt}`;
+            optGroup.appendChild(opt);
+          });
+          roomSelect.appendChild(optGroup);
+        });
+
+        if (!ALL_ROOMS.includes(selectedRoom)) selectedRoom = ALL_ROOMS[0];
+        roomSelect.value = selectedRoom;
+
+        const rec = ensureRoom(state, selectedRoom);
+        const statusTag = document.getElementById("selectedRoomStatusTag");
+        statusTag.textContent = `${STATUS_INFO[rec.status].label}${rec.blocked ? " • BLOQUÉE" : ""}${rec.done ? " • Fait ✓" : ""}`;
+
+        const btnBlocked = document.getElementById("btnToggleSelectedBlocked");
+        btnBlocked.textContent = rec.blocked ? "🚫 Débloquer" : "🚫 Bloquer";
+
+        const btnDone = document.getElementById("btnToggleSelectedDone");
+        btnDone.textContent = rec.done ? "✓ Fait (Annuler)" : "✓ Marquer Fait";
+
+        const stdWrap = document.getElementById("stdTasksChips");
+        stdWrap.innerHTML = "";
+        STD_TASKS.forEach(t => {
+          const active = Boolean(rec.tasks[t.key]);
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = `chip-task ${active ? "active" : ""}`;
+          chip.textContent = `${t.icon} ${t.label}`;
+          chip.onclick = () => toggleStdTask(selectedRoom, t.key);
+          stdWrap.appendChild(chip);
+        });
+
+        document.getElementById("roomNoteInput").value = rec.note || "";
+
+        const customWrap = document.getElementById("customTasksChips");
+        customWrap.innerHTML = "";
+        if (!state.customTasks.length) {
+          customWrap.innerHTML = `<span class="text-xs" style="color: var(--muted);">Aucune tâche personnalisée ajoutée.</span>`;
+        } else {
+          state.customTasks.forEach(taskName => {
+            const active = Boolean(rec.custom[taskName]);
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = `chip-task ${active ? "active" : ""}`;
+            chip.textContent = `${active ? "✓ " : ""}${taskName}`;
+            chip.onclick = () => toggleCustomTask(selectedRoom, taskName);
+            customWrap.appendChild(chip);
+          });
+        }
+
+        const sanitSelect = document.getElementById("sanitZoneSelect");
+        const prevSanit = sanitSelect.value;
+        sanitSelect.innerHTML = "";
+        ZONES.forEach(z => {
+          const opt = document.createElement("option");
+          opt.value = z.id;
+          opt.textContent = z.name;
+          sanitSelect.appendChild(opt);
+        });
+        if (prevSanit && ZONES.some(z => z.id === prevSanit)) {
+          sanitSelect.value = prevSanit;
+        }
+
+        renderSeqLog(state);
+      }
+
+      function renderSeqLog(state) {
+        const container = document.getElementById("seqLogContainer");
+        const countLabel = document.getElementById("seqCountLabel");
+        countLabel.textContent = `${state.seqLog.length} entrée${state.seqLog.length > 1 ? "s" : ""}`;
+        container.innerHTML = "";
+
+        if (state.seqLog.length === 0) {
+          container.innerHTML = `<div class="text-xs py-2" style="color: var(--muted);">Aucune action notée dans le journal séquentiel pour le ${currentDate}.</div>`;
+          return;
+        }
+
+        state.seqLog.forEach((entry, idx) => {
+          const row = document.createElement("div");
+          row.className = "sub-surface px-2.5 py-2 flex items-center justify-between gap-2";
+          row.innerHTML = `
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+              <button type="button" class="tile-corner-btn ${entry.done ? "checked" : ""}" title="Valider ligne">✓</button>
+              <div class="min-w-0 flex-1 break-words text-xs sm:text-sm ${entry.done ? "line-through opacity-60" : ""}">
+                <span class="font-extrabold mr-1.5" style="color: var(--accent);">${escapeHtml(entry.time || "")}</span>
+                <span class="font-medium">${escapeHtml(entry.text || "")}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" class="btn-ui px-2 py-1 min-h-[32px] text-xs" ${idx === 0 ? "disabled" : ""} title="Monter">↑</button>
+              <button type="button" class="btn-ui px-2 py-1 min-h-[32px] text-xs" ${idx === state.seqLog.length - 1 ? "disabled" : ""} title="Descendre">↓</button>
+              <button type="button" class="btn-ui px-2 py-1 min-h-[32px] text-xs text-rose-600 border-rose-300" title="Supprimer">✕</button>
+            </div>
+          `;
+
+          const btns = row.querySelectorAll("button");
+          btns[0].onclick = () => toggleSequentialLogDone(idx);
+          btns[1].onclick = () => moveSequentialLog(idx, -1);
+          btns[2].onclick = () => moveSequentialLog(idx, 1);
+          btns[3].onclick = () => deleteSequentialLog(idx);
+
+          container.appendChild(row);
+        });
+      }
+
+      function renderAll() {
+        const state = loadDayState(currentDate);
+        document.getElementById("datePicker").value = currentDate;
+        document.getElementById("statusFilterSelect").value = statusFilter;
+        applyMobileTabVisibility();
+        updateCounters(state);
+        renderFloorPlanNav();
+        renderFeuille1(state);
+        renderFeuille2(state);
+      }
+
+      function setTeamSubTab(mode) {
+        teamAuthMode = mode;
+        document.getElementById("teamSubTabLogin").classList.toggle("btn-primary", mode === "login");
+        document.getElementById("teamSubTabSignup").classList.toggle("btn-primary", mode === "signup");
+        document.getElementById("teamSubTabConfig").classList.toggle("btn-primary", mode === "config");
+
+        const isConfig = mode === "config";
+        document.getElementById("teamAuthFormPanel").classList.toggle("hidden", isConfig);
+        document.getElementById("teamConfigPanel").classList.toggle("hidden", !isConfig);
+
+        document.getElementById("signupNameRow").classList.toggle("hidden", mode !== "signup");
+        document.getElementById("btnSubmitTeamAuth").textContent = mode === "signup"
+          ? "Créer mon compte collègue"
+          : "Se connecter à la feuille d'équipe";
+        document.getElementById("teamAuthError").classList.add("hidden");
+      }
+
+      function openTeamModal() {
+        const savedCfg = loadSavedFirebaseConfig();
+        if (savedCfg) {
+          document.getElementById("firebaseConfigJsonInput").value = JSON.stringify(savedCfg, null, 2);
+        }
+        updateSyncBadge();
+        setTeamSubTab(teamAuthMode === "config" ? "config" : "login");
+        document.getElementById("teamModal").classList.add("open");
+      }
+
+      function closeTeamModal() {
+        document.getElementById("teamModal").classList.remove("open");
+      }
+
+      function openRoomModal(roomNum) {
+        modalRoom = roomNum;
+        const state = loadDayState(currentDate);
+        const rec = ensureRoom(state, roomNum);
+        const z = ROOM_ZONE_MAP[roomNum];
+
+        document.getElementById("modalRoomTitle").textContent = `Chambre ${roomNum} — ${STATUS_INFO[rec.status].label}`;
+        document.getElementById("modalRoomZone").textContent = z ? z.name : "";
+        document.getElementById("btnModalToggleBlocked").textContent = rec.blocked
+          ? "🚫 Chambre BLOQUÉE (Débloquer)"
+          : "🚫 Bloquer chambre";
+        document.getElementById("btnModalToggleDone").textContent = rec.done
+          ? "✓ Chambre Fait (Retirer)"
+          : "✓ Marquer Fait";
+        document.getElementById("modalNoteInput").value = rec.note || "";
+
+        const updatedLine = document.getElementById("modalUpdatedByLine");
+        if (rec.updatedBy && rec.updatedBy !== "Local") {
+          updatedLine.textContent = `Dernière action par : ${rec.updatedBy}`;
+          updatedLine.classList.remove("hidden");
+        } else {
+          updatedLine.classList.add("hidden");
+        }
+
+        const tasksWrap = document.getElementById("modalTasksChips");
+        tasksWrap.innerHTML = "";
+
+        STD_TASKS.forEach(t => {
+          const active = Boolean(rec.tasks[t.key]);
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = `chip-task ${active ? "active" : ""}`;
+          chip.textContent = `${t.icon} ${t.label}`;
+          chip.onclick = () => {
+            toggleStdTask(roomNum, t.key);
+            openRoomModal(roomNum);
+          };
+          tasksWrap.appendChild(chip);
+        });
+
+        state.customTasks.forEach(taskName => {
+          const active = Boolean(rec.custom[taskName]);
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = `chip-task ${active ? "active" : ""}`;
+          chip.textContent = `${active ? "✓ " : ""}${taskName}`;
+          chip.onclick = () => {
+            toggleCustomTask(roomNum, taskName);
+            openRoomModal(roomNum);
+          };
+          tasksWrap.appendChild(chip);
+        });
+
+        document.getElementById("roomModal").classList.add("open");
+      }
+
+      function closeRoomModal() {
+        modalRoom = null;
+        document.getElementById("roomModal").classList.remove("open");
+      }
+
+      function applyJsonString(jsonText) {
+        const parsed = JSON.parse(jsonText.trim());
+        const targetDate = typeof parsed.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date)
+          ? parsed.date
+          : currentDate;
+        const raw = parsed.data && typeof parsed.data === "object" ? parsed.data : parsed;
+        const restored = normalizeDayState(raw);
+        currentDate = targetDate;
+        commitDayState(restored, currentDate);
+        subscribeCurrentDateCloud();
+        renderAll();
+        showToast(`Fiche du ${currentDate} restaurée`);
+      }
+
+      function openPasteJsonModal() {
+        document.getElementById("pasteJsonTextarea").value = "";
+        document.getElementById("pasteJsonModal").classList.add("open");
+      }
+
+      function closePasteJsonModal() {
+        document.getElementById("pasteJsonModal").classList.remove("open");
+      }
+
+      function exportJSON() {
+        const state = loadDayState(currentDate);
+        const payload = {
+          version: "v3_equipe_firebase",
+          hotel: "Hôtel Cloître Saint-Louis",
+          date: currentDate,
+          exportedAt: new Date().toISOString(),
+          data: state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `feuille-etage-v3-${currentDate}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Sauvegarde JSON exportée");
+      }
+
+      function importJSON(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            applyJsonString(String(reader.result || "{}"));
+          } catch (err) {
+            console.error("Erreur import JSON:", err);
+            showToast("Fichier JSON invalide");
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function exportCSV() {
+        const state = loadDayState(currentDate);
+        const headers = [
+          "Date", "Zone", "Chambre", "Statut", "Bloquee", "Fait",
+          "Vitres", "Moquettes", "Luminaires", "Assainir",
+          "Lit_Bebe", "Javel", "Seche_Cheveux", "Fer",
+          "Taches_Perso", "Par", "Note"
+        ];
+        const rows = [headers];
+
+        ZONES.forEach(z => {
+          z.rooms.forEach(num => {
+            const rec = ensureRoom(state, num);
+            const customList = Object.entries(rec.custom)
+              .filter(([, v]) => Boolean(v))
+              .map(([k]) => k)
+              .join(" | ");
+            rows.push([
+              currentDate,
+              z.name,
+              num,
+              STATUS_INFO[rec.status].label,
+              rec.blocked ? "Oui" : "Non",
+              rec.done ? "Oui" : "Non",
+              rec.tasks.vitres ? "Oui" : "Non",
+              rec.tasks.moquettes ? "Oui" : "Non",
+              rec.tasks.luminaires ? "Oui" : "Non",
+              (rec.tasks.assainir || rec.custom["Assainir chambre"]) ? "Oui" : "Non",
+              rec.tasks.lit_bebe ? "Oui" : "Non",
+              rec.tasks.javel ? "Oui" : "Non",
+              rec.tasks.seche_cheveux ? "Oui" : "Non",
+              rec.tasks.fer ? "Oui" : "Non",
+              customList,
+              rec.updatedBy || "",
+              rec.note || ""
+            ]);
+          });
+        });
+
+        const csv = rows
+          .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";"))
+          .join("\n");
+
+        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `feuille-etage-v3-${currentDate}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Tableau CSV exporté");
+      }
+
+      function startNewBlankDay() {
+        const nextDate = getNextDateISO(currentDate);
+        const existingNext = localStorage.getItem(storageKey(nextDate));
+        currentDate = nextDate;
+        if (!existingNext) {
+          commitDayState(emptyDayState(), currentDate);
+        }
+        subscribeCurrentDateCloud();
+        renderAll();
+        showToast(`Nouvelle journée vierge : ${currentDate}`);
+      }
+
+      function applySavedTheme() {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        const isDark = saved === "dark";
+        document.body.classList.toggle("dark-mode", isDark);
+        const btn = document.getElementById("btnToggleTheme");
+        if (btn) btn.textContent = isDark ? "☀️ Mode clair" : "🌙 Mode sombre";
+      }
+
+      function bindEvents() {
+        document.getElementById("btnScrollFloorRight").addEventListener("click", scrollFloorPlanRight);
+
+        document.getElementById("btnToggleTheme").addEventListener("click", () => {
+          const isDark = !document.body.classList.contains("dark-mode");
+          document.body.classList.toggle("dark-mode", isDark);
+          localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
+          document.getElementById("btnToggleTheme").textContent = isDark ? "☀️ Mode clair" : "🌙 Mode sombre";
+        });
+
+        document.querySelectorAll(".mobile-tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => selectMobileTab(btn.dataset.mobileTab));
+        });
+
+        document.getElementById("btnClosePasteJson").addEventListener("click", closePasteJsonModal);
+        document.getElementById("pasteJsonModal").addEventListener("click", e => {
+          if (e.target.id === "pasteJsonModal") closePasteJsonModal();
+        });
+        document.getElementById("btnApplyPastedJson").addEventListener("click", () => {
+          const txt = document.getElementById("pasteJsonTextarea").value;
+          if (!txt.trim()) {
+            showToast("Collez d'abord le texte JSON");
+            return;
+          }
+          try {
+            applyJsonString(txt);
+            closePasteJsonModal();
+          } catch (err) {
+            console.error("Erreur JSON collé:", err);
+            showToast("JSON invalide — vérifiez le texte collé");
+          }
+        });
+        document.getElementById("btnPickJsonFileInstead").addEventListener("click", () => {
+          closePasteJsonModal();
+          document.getElementById("importJsonFile").click();
+        });
+
+        document.getElementById("btnOpenTeamModal").addEventListener("click", openTeamModal);
+        document.getElementById("btnCloseTeamModal").addEventListener("click", closeTeamModal);
+        document.getElementById("teamModal").addEventListener("click", e => {
+          if (e.target.id === "teamModal") closeTeamModal();
+        });
+
+        document.getElementById("teamSubTabLogin").addEventListener("click", () => setTeamSubTab("login"));
+        document.getElementById("teamSubTabSignup").addEventListener("click", () => setTeamSubTab("signup"));
+        document.getElementById("teamSubTabConfig").addEventListener("click", () => setTeamSubTab("config"));
+
+        document.getElementById("btnSubmitTeamAuth").addEventListener("click", async () => {
+          const errEl = document.getElementById("teamAuthError");
+          errEl.classList.add("hidden");
+
+          if (!fbAuth) {
+            errEl.textContent = "Configurez d'abord l'hébergement d'équipe dans l'onglet « ⚙️ Hébergement ».";
+            errEl.classList.remove("hidden");
+            return;
+          }
+
+          const email = document.getElementById("teamEmailInput").value.trim();
+          const password = document.getElementById("teamPasswordInput").value;
+          const displayName = document.getElementById("teamDisplayNameInput").value.trim();
+
+          if (!email || !password) {
+            errEl.textContent = "Veuillez saisir votre identifiant/e-mail et votre mot de passe.";
+            errEl.classList.remove("hidden");
+            return;
+          }
+
+          try {
+            if (teamAuthMode === "signup") {
+              const cred = await createUserWithEmailAndPassword(fbAuth, email, password);
+              if (displayName) {
+                await updateProfile(cred.user, { displayName });
+              }
+              showToast(`Compte créé : ${displayName || email}`);
+            } else {
+              await signInWithEmailAndPassword(fbAuth, email, password);
+              showToast(`Connecté : ${email}`);
+            }
+            updateSyncBadge();
+            closeTeamModal();
+          } catch (err) {
+            errEl.textContent = err.message || "Erreur d'authentification.";
+            errEl.classList.remove("hidden");
+          }
+        });
+
+        document.getElementById("btnSignOutTeam").addEventListener("click", async () => {
+          if (!fbAuth) return;
+          try {
+            await signOut(fbAuth);
+            showToast("Déconnecté du compte d'équipe");
+          } catch (err) {
+            console.error(err);
+          }
+        });
+
+        document.getElementById("btnSaveFirebaseConfig").addEventListener("click", async () => {
+          const raw = document.getElementById("firebaseConfigJsonInput").value.trim();
+          const errEl = document.getElementById("teamAuthError");
+          errEl.classList.add("hidden");
+          try {
+            const parsed = JSON.parse(raw);
+            if (!parsed.apiKey || !parsed.projectId) {
+              throw new Error("Les champs apiKey et projectId sont requis.");
+            }
+            localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(parsed));
+            await initFirebaseIfConfigured();
+            setTeamSubTab("login");
+            showToast("Configuration d'équipe enregistrée");
+          } catch (err) {
+            errEl.textContent = "JSON invalide : " + (err.message || "vérifiez les guillemets.");
+            setTeamSubTab("login");
+            errEl.classList.remove("hidden");
+          }
+        });
+
+        document.getElementById("btnClearFirebaseConfig").addEventListener("click", () => {
+          localStorage.removeItem(FB_CONFIG_KEY);
+          document.getElementById("firebaseConfigJsonInput").value = "";
+          fbApp = null;
+          fbAuth = null;
+          fbDb = null;
+          fbUser = null;
+          if (typeof unsubscribeDayDoc === "function") {
+            unsubscribeDayDoc();
+            unsubscribeDayDoc = null;
+          }
+          updateSyncBadge();
+          showToast("Configuration d'équipe effacée");
+        });
+
+        document.getElementById("btnToggleApiKeyBox").addEventListener("click", () => {
+          const box = document.getElementById("geminiApiKeyBox");
+          box.classList.toggle("hidden");
+          refreshGeminiKeyUI();
+        });
+
+        document.getElementById("btnSaveGeminiKey").addEventListener("click", () => {
+          const val = document.getElementById("geminiApiKeyInput").value.trim();
+          if (val) {
+            localStorage.setItem(GEMINI_KEY_STORAGE, val);
+            showToast("Clé IA enregistrée sur l'appareil");
+          } else {
+            localStorage.removeItem(GEMINI_KEY_STORAGE);
+            showToast("Clé IA effacée");
+          }
+          refreshGeminiKeyUI();
+          document.getElementById("scanErrorBox").classList.add("hidden");
+        });
+
+        document.getElementById("btnQuickCameraHeader").addEventListener("click", () => {
+          selectMobileTab("tabScanner");
+          document.getElementById("cameraInputDirect").click();
+        });
+
+        document.getElementById("btnTakePhoto").addEventListener("click", () => {
+          document.getElementById("cameraInputDirect").click();
+        });
+
+        document.getElementById("btnChooseGallery").addEventListener("click", () => {
+          document.getElementById("galleryInputFile").click();
+        });
+
+        document.getElementById("cameraInputDirect").addEventListener("change", e => {
+          if (e.target.files && e.target.files[0]) {
+            handlePhotoSelected(e.target.files[0]);
+            e.target.value = "";
+          }
+        });
+
+        document.getElementById("galleryInputFile").addEventListener("change", e => {
+          if (e.target.files && e.target.files[0]) {
+            handlePhotoSelected(e.target.files[0]);
+            e.target.value = "";
+          }
+        });
+
+        document.getElementById("btnAnalyzePhoto").addEventListener("click", analyzeSheetPhotoWithGemini);
+
+        document.getElementById("btnClearPhoto").addEventListener("click", () => {
+          currentPhotoBase64 = null;
+          pendingScanDetections = [];
+          document.getElementById("photoPreviewBlock").classList.add("hidden");
+          document.getElementById("scanResultsBox").classList.add("hidden");
+          document.getElementById("scanErrorBox").classList.add("hidden");
+        });
+
+        document.getElementById("btnApplyScanResults").addEventListener("click", applyScanDetectionsToSheet);
+        document.getElementById("btnDiscardScanResults").addEventListener("click", () => {
+          pendingScanDetections = [];
+          document.getElementById("scanResultsBox").classList.add("hidden");
+        });
+
+        document.getElementById("btnParseOfflineText").addEventListener("click", parseOfflineQuickText);
+
+        document.getElementById("datePicker").addEventListener("change", e => {
+          if (e.target.value) {
+            currentDate = e.target.value;
+            subscribeCurrentDateCloud();
+            renderAll();
+          }
+        });
+
+        document.getElementById("statusFilterSelect").addEventListener("change", e => {
+          statusFilter = e.target.value;
+          renderFeuille1(loadDayState(currentDate));
+        });
+
+        document.getElementById("btnNewDay").addEventListener("click", startNewBlankDay);
+
+        document.getElementById("btnResetDayBlank").addEventListener("click", () => {
+          document.getElementById("resetDateSpan").textContent = currentDate;
+          document.getElementById("resetConfirmModal").classList.add("open");
+        });
+        document.getElementById("btnCancelReset").addEventListener("click", () => {
+          document.getElementById("resetConfirmModal").classList.remove("open");
+        });
+        document.getElementById("btnConfirmReset").addEventListener("click", () => {
+          commitDayState(emptyDayState(), currentDate);
+          document.getElementById("resetConfirmModal").classList.remove("open");
+          renderAll();
+          showToast(`Grille du ${currentDate} remise à zéro (vierge)`);
+        });
+
+        document.getElementById("btnExportJson").addEventListener("click", exportJSON);
+        document.getElementById("btnExportCsv").addEventListener("click", exportCSV);
+
+        const fileInput = document.getElementById("importJsonFile");
+        document.getElementById("btnImportJson").addEventListener("click", openPasteJsonModal);
+        fileInput.addEventListener("change", e => {
+          if (e.target.files && e.target.files[0]) {
+            importJSON(e.target.files[0]);
+            e.target.value = "";
+          }
+        });
+
+        document.getElementById("roomSelect").addEventListener("change", e => {
+          selectedRoom = e.target.value;
+          renderAll();
+        });
+
+        document.getElementById("btnToggleSelectedBlocked").addEventListener("click", () => {
+          toggleRoomBlocked(selectedRoom);
+        });
+
+        document.getElementById("btnToggleSelectedDone").addEventListener("click", () => {
+          toggleRoomDone(selectedRoom);
+        });
+
+        document.querySelectorAll("[data-quick-status]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            setRoomStatus(selectedRoom, btn.dataset.quickStatus);
+          });
+        });
+
+        document.getElementById("btnSaveNote").addEventListener("click", () => {
+          saveNoteForRoom(selectedRoom, document.getElementById("roomNoteInput").value);
+        });
+
+        document.getElementById("btnAddCustomTask").addEventListener("click", () => {
+          const input = document.getElementById("newCustomTaskInput");
+          const val = input.value.trim();
+          if (!val) return;
+          const state = loadDayState(currentDate);
+          if (!state.customTasks.includes(val)) {
+            state.customTasks.push(val);
+            commitDayState(state, currentDate);
+            renderAll();
+          }
+          input.value = "";
+          showToast(`Tâche "${val}" ajoutée`);
+        });
+
+        document.getElementById("btnSanitZone").addEventListener("click", () => {
+          applyBulkSanitize(document.getElementById("sanitZoneSelect").value);
+        });
+
+        document.getElementById("btnSanitAll").addEventListener("click", () => {
+          applyBulkSanitize("ALL");
+        });
+
+        const seqInput = document.getElementById("seqEntryInput");
+        document.getElementById("btnAddSeqEntry").addEventListener("click", () => {
+          addSequentialLog(seqInput.value);
+          seqInput.value = "";
+          seqInput.focus();
+        });
+        seqInput.addEventListener("keydown", e => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            addSequentialLog(seqInput.value);
+            seqInput.value = "";
+          }
+        });
+
+        document.getElementById("btnCloseModal").addEventListener("click", closeRoomModal);
+        document.getElementById("roomModal").addEventListener("click", e => {
+          if (e.target.id === "roomModal") closeRoomModal();
+        });
+
+        document.querySelectorAll("[data-modal-status]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (!modalRoom) return;
+            setRoomStatus(modalRoom, btn.dataset.modalStatus);
+            openRoomModal(modalRoom);
+          });
+        });
+
+        document.getElementById("btnModalToggleBlocked").addEventListener("click", () => {
+          if (!modalRoom) return;
+          toggleRoomBlocked(modalRoom);
+          openRoomModal(modalRoom);
+        });
+
+        document.getElementById("btnModalToggleDone").addEventListener("click", () => {
+          if (!modalRoom) return;
+          toggleRoomDone(modalRoom);
+          openRoomModal(modalRoom);
+        });
+
+        document.getElementById("btnModalSaveNote").addEventListener("click", () => {
+          if (!modalRoom) return;
+          saveNoteForRoom(modalRoom, document.getElementById("modalNoteInput").value);
+          closeRoomModal();
+        });
+      }
+
+      initPWA();
+      applySavedTheme();
+      refreshGeminiKeyUI();
+      bindEvents();
+      renderAll();
+      initFirebaseIfConfigured();
+    })();
+  </script>
+</body>
+</html>
